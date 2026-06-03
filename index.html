@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>認證商家申請</title>
+<style>
+  :root{
+    --bg:#000000;
+    --card-bg:#0e0e10;
+    --card-border:#2b2b30;
+    --field-bg:#161618;
+    --field-border:#2e2e33;
+    --text:#ffffff;
+    --text-sub:#8b8b90;
+    --text-dim:#6f6f74;
+    --gold:#f0b90b;
+    --orange:#e8742c;
+    --teal:#26d3b4;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{background:var(--bg);}
+  body{
+    font-family:"PingFang TC","PingFang SC","Microsoft JhengHei","Heiti TC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding:64px 40px 96px;
+  }
+  .wrap{max-width:1240px;margin:0 auto;position:relative;}
+
+  .help-center{
+    display:flex;width:fit-content;margin:36px auto 0;
+    align-items:center;gap:7px;
+    color:var(--gold);font-size:15px;font-weight:500;
+    text-decoration:none;
+    padding:9px 16px;border:1px solid rgba(240,185,11,.35);
+    border-radius:999px;background:rgba(240,185,11,.06);
+    transition:background .15s,border-color .15s;
+  }
+  .help-center:hover{background:rgba(240,185,11,.13);border-color:rgba(240,185,11,.6);}
+
+  /* ---- Success state ---- */
+  .success{
+    text-align:center;
+    padding:36px 20px 24px;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .success-badge{margin-bottom:30px;}
+  .success-tick{
+    stroke-dasharray:80;stroke-dashoffset:80;
+    animation:tick .55s .15s ease forwards;
+  }
+  @keyframes tick{to{stroke-dashoffset:0;}}
+  .success-title{font-size:30px;font-weight:700;margin-bottom:16px;}
+  .success-sub{font-size:18px;color:#d6d6da;margin-bottom:14px;}
+  .success-note{font-size:15px;color:var(--text-dim);max-width:420px;line-height:1.7;margin-bottom:40px;}
+  .success-actions{display:flex;gap:16px;width:100%;max-width:480px;}
+  .success-actions .btn{flex:1;text-decoration:none;display:flex;align-items:center;justify-content:center;}
+  .success-single{justify-content:center;}
+  .success-single .btn{flex:0 0 auto;min-width:220px;padding:0 44px;}
+
+  /* ---- Progress state ---- */
+  .prog{padding:14px 8px 8px;}
+  .prog-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding-bottom:30px;margin-bottom:34px;
+    border-bottom:1px solid var(--card-border);
+  }
+  .prog-status{font-size:26px;font-weight:700;color:var(--gold);margin-bottom:8px;}
+  .prog-meta{font-size:15px;color:var(--text-dim);}
+  .prog-chip{
+    flex:0 0 auto;
+    padding:8px 18px;border-radius:999px;
+    background:rgba(240,185,11,.10);border:1px solid rgba(240,185,11,.4);
+    color:var(--gold);font-size:14px;font-weight:600;
+  }
+  .timeline{list-style:none;margin:0 0 40px;padding:0;}
+  .tl-item{position:relative;display:flex;gap:18px;padding-bottom:30px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:"";position:absolute;left:13px;top:30px;bottom:0;
+    width:2px;background:var(--card-border);
+  }
+  .tl-item:last-child::before{display:none;}
+  .tl-item.done::before{background:var(--gold);}
+  .tl-dot{
+    flex:0 0 auto;width:28px;height:28px;border-radius:50%;z-index:1;
+    display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--card-border);background:var(--field-bg);color:#1a1a1a;
+  }
+  .tl-item.done .tl-dot{background:var(--gold);border-color:var(--gold);}
+  .tl-item.active .tl-dot{
+    border-color:var(--gold);background:transparent;
+    box-shadow:0 0 0 4px rgba(240,185,11,.15);
+    animation:pulse 1.8s ease-in-out infinite;
+  }
+  .tl-item.active .tl-dot::after{
+    content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);
+  }
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(240,185,11,.15);}50%{box-shadow:0 0 0 7px rgba(240,185,11,.05);}}
+  .tl-title{font-size:17px;font-weight:600;margin-bottom:5px;}
+  .tl-item:not(.done):not(.active) .tl-title{color:var(--text-dim);}
+  .tl-time{font-size:14px;color:var(--text-dim);}
+  .tl-desc{font-size:14px;color:#b6b6bc;margin-top:9px;line-height:1.7;max-width:440px;}
+
+  /* ---- Approved state ---- */
+  .approved{padding:30px 6px 10px;display:flex;flex-direction:column;align-items:center;}
+  .apv-hero{text-align:center;margin-bottom:36px;}
+  .apv-badge{margin-bottom:22px;display:flex;justify-content:center;}
+  .apv-badge svg{width:96px;height:96px;filter:drop-shadow(0 8px 24px rgba(240,185,11,.25));}
+  .apv-congrats{font-size:28px;font-weight:700;margin-bottom:12px;}
+  .apv-identity{font-size:18px;color:#d6d6da;}
+  .apv-type{color:var(--gold);font-weight:700;}
+  .apv-rights{
+    width:100%;background:var(--field-bg);border:1px solid var(--field-border);
+    border-radius:16px;padding:26px 28px;margin-bottom:28px;
+  }
+  .apv-rights-head{font-size:16px;font-weight:600;margin-bottom:18px;color:#e9e9ee;}
+  .apv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:15px;}
+  .apv-list li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;color:#d6d6da;line-height:1.5;}
+  .apv-list .ck{
+    flex:0 0 auto;width:22px;height:22px;border-radius:50%;margin-top:1px;
+    background:rgba(240,185,11,.14);color:var(--gold);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .apv-list .hl{color:var(--gold);font-weight:600;}
+  .apv-cta{
+    width:100%;height:60px;border:none;border-radius:999px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:11px;
+    background:linear-gradient(96deg,#ffe27a,#f5d24a 38%,var(--gold));
+    color:#1a1a1a;font-size:17px;font-weight:700;font-family:inherit;
+    box-shadow:0 10px 30px -8px rgba(240,185,11,.5);
+    transition:transform .15s,box-shadow .15s,filter .15s;
+  }
+  .apv-cta:hover{filter:brightness(1.04);box-shadow:0 14px 34px -8px rgba(240,185,11,.62);transform:translateY(-1px);}
+  .apv-cta:active{transform:translateY(0);}
+  .apv-cta-ic{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:rgba(26,26,26,.14);}
+  .apv-cta-arrow{transition:transform .18s;}
+  .apv-cta:hover .apv-cta-arrow{transform:translateX(4px);}
+  .apv-home{
+    margin-top:22px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+    color:#cfcfd4;font-size:15px;font-weight:500;text-decoration:none;font-family:inherit;
+    padding:11px 28px;border:1px solid var(--card-border);border-radius:999px;
+    background:var(--field-bg);transition:border-color .15s,color .15s,background .15s;
+  }
+  .apv-home:hover{border-color:#5a5a60;color:#fff;background:#1c1c20;}
+
+  /* upgrade banner */
+  .upgrade-banner{
+    position:relative;overflow:hidden;
+    width:100%;margin-top:22px;
+    display:flex;align-items:center;gap:20px;
+    padding:22px 24px;border-radius:16px;
+    background:linear-gradient(100deg,rgba(240,185,11,.12),rgba(124,92,255,.10));
+    border:1px solid rgba(240,185,11,.32);
+  }
+  .ub-info{flex:1;position:relative;z-index:1;}
+  .ub-title{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;color:var(--gold);margin-bottom:7px;}
+  .ub-sub{font-size:14px;color:#c4c4ca;line-height:1.6;}
+  .ub-btn{
+    flex:0 0 auto;position:relative;z-index:1;
+    height:48px;padding:0 28px;border:none;border-radius:999px;cursor:pointer;
+    background:linear-gradient(90deg,#f5d24a,var(--gold));color:#1a1a1a;
+    font-size:15px;font-weight:700;font-family:inherit;transition:filter .15s;
+  }
+  .ub-btn:hover{filter:brightness(1.06);}
+
+  /* upgrade-locked controls */
+  .field.locked{opacity:.5;cursor:not-allowed;pointer-events:none;}
+  .type-card.type-locked{opacity:.42;cursor:not-allowed;filter:grayscale(.4);}
+  .type-card.type-locked .tc-check{display:none;}
+  .dep-paid{
+    margin-top:10px;font-size:14px;color:#b6b6bc;
+    background:rgba(240,185,11,.08);border:1px solid rgba(240,185,11,.22);
+    border-radius:10px;padding:10px 14px;line-height:1.6;
+  }
+  .dep-paid .hl{color:var(--gold);font-weight:600;}
+
+  /* ---- Top hero row ---- */
+  .hero{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:40px;
+    margin-bottom:72px;
+  }
+  .hero-head{
+    display:flex;
+    gap:28px;
+  }
+  .accent-bar{
+    flex:0 0 auto;
+    width:6px;
+    border-radius:3px;
+    background:linear-gradient(180deg,#f5d24a,var(--gold));
+  }
+  .hero h1{
+    font-size:52px;
+    font-weight:800;
+    letter-spacing:1px;
+    line-height:1.2;
+  }
+  .hero-head p{
+    margin-top:24px;
+    font-size:20px;
+    font-weight:500;
+    color:#e2e2e6;
+  }
+  .hero-cta{
+    margin-top:40px;
+    margin-left:34px;
+    background:linear-gradient(90deg,#f5d24a,var(--gold));
+    color:#1a1a1a;
+    border:none;
+    border-radius:999px;
+    padding:16px 56px;
+    font-size:17px;
+    font-weight:700;
+    font-family:inherit;
+    cursor:pointer;
+    transition:filter .15s;
+  }
+  .hero-cta:hover{filter:brightness(1.06);}
+  .hero-art{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    gap:18px;
+  }
+  .hero-art .arrow{color:var(--gold);}
+  .hero-art .shop{display:block;width:280px;height:auto;}
+
+  /* ---- Card ---- */
+  .card{
+    max-width:840px;
+    margin:0 auto;
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:24px;
+    padding:56px 64px 48px;
+  }
+  .card-title{
+    text-align:center;
+    font-size:30px;
+    font-weight:700;
+    margin-bottom:34px;
+  }
+  .intro{
+    text-align:center;
+    font-size:16px;
+    line-height:1.9;
+    color:#d6d6da;
+    max-width:640px;
+    margin:0 auto 44px;
+  }
+  .intro .hl{color:var(--gold);}
+
+  /* ---- Step header ---- */
+  .step{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .step .num{
+    flex:0 0 auto;
+    width:26px;height:26px;
+    border:1.5px solid #cfcfd4;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:600;color:#e9e9ee;
+  }
+  .step .label{font-size:17px;font-weight:600;}
+
+  .block{margin-bottom:40px;}
+
+  /* ---- Select / inputs ---- */
+  .field{
+    width:100%;
+    background:var(--field-bg);
+    border:1px solid var(--field-border);
+    border-radius:12px;
+    height:60px;
+    display:flex;
+    align-items:center;
+    padding:0 20px;
+    font-size:16px;
+    color:var(--text);
+    cursor:pointer;
+  }
+  .field.placeholder-text{color:var(--text-dim);}
+  .field .chev{margin-left:auto;color:#9a9aa0;}
+
+  input.field{cursor:text;}
+  input.field::placeholder{color:var(--text-dim);}
+
+  /* ---- Condition rows ---- */
+  .cond{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:var(--field-bg);
+    border:1px solid var(--field-border);
+    border-radius:12px;
+    height:62px;
+    padding:0 20px;
+    margin-bottom:16px;
+    cursor:pointer;
+  }
+  .cond:last-child{margin-bottom:0;}
+  .cond .ic{color:#cfcfd4;display:flex;}
+  .cond .name{font-size:16px;font-weight:500;}
+  .cond .status{
+    margin-left:auto;
+    display:flex;align-items:center;gap:8px;
+    color:var(--orange);
+    font-size:15px;
+  }
+  .cond .status .chev{color:var(--orange);}
+
+  /* ---- Social account row ---- */
+  .social{
+    display:flex;
+    align-items:center;
+    background:var(--field-bg);
+    border:1px solid var(--field-border);
+    border-radius:12px;
+    height:60px;
+    overflow:hidden;
+  }
+  .social .tg{
+    display:flex;align-items:center;gap:8px;
+    padding:0 16px 0 20px;
+    font-size:16px;color:#e9e9ee;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .social .tg .chev{color:#9a9aa0;}
+  .social .divider{width:1px;height:26px;background:#34343a;}
+  .social .at{padding:0 10px 0 16px;color:#9a9aa0;font-size:16px;}
+  .social input{
+    flex:1;
+    background:transparent;
+    border:none;outline:none;
+    color:var(--text);
+    font-size:16px;
+    height:100%;
+    padding-right:20px;
+  }
+  .social input::placeholder{color:var(--text-dim);}
+
+  .help{
+    margin-top:12px;
+    font-size:14px;
+    color:var(--text-dim);
+  }
+
+  .add-btn{
+    margin-top:22px;
+    background:transparent;
+    border:1px solid #44444a;
+    border-radius:999px;
+    color:#e9e9ee;
+    font-size:15px;
+    padding:11px 26px;
+    cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:inherit;
+  }
+  .add-btn .plus{color:var(--teal);font-size:18px;line-height:1;}
+  .add-btn:hover{border-color:#666;}
+
+  .sub-label{
+    font-size:17px;font-weight:600;
+    margin:36px 0 18px;
+  }
+
+  .submit{
+    width:100%;
+    height:60px;
+    margin-top:40px;
+    border:none;
+    border-radius:999px;
+    background:#26262a;
+    color:#6f6f74;
+    font-size:17px;
+    font-weight:500;
+    font-family:inherit;
+    cursor:not-allowed;
+  }
+
+  /* ---- Stepper ---- */
+  .stepper{
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    margin-bottom:44px;
+  }
+  .s-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+  }
+  .s-item .dot{
+    width:36px;height:36px;
+    border-radius:50%;
+    border:1.5px solid #44444a;
+    background:var(--field-bg);
+    color:#8b8b90;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:600;
+    transition:all .2s;
+  }
+  .s-item .lbl{font-size:14px;color:#8b8b90;transition:color .2s;}
+  .s-item.active .dot{border-color:var(--gold);background:var(--gold);color:#1a1a1a;}
+  .s-item.active .lbl{color:var(--gold);}
+  .s-item.done .dot{border-color:var(--gold);background:transparent;color:var(--gold);}
+  .s-item.done .lbl{color:#d6d6da;}
+  .s-line{
+    width:90px;height:2px;
+    background:#44444a;
+    margin:17px 14px 0;
+    transition:background .2s;
+  }
+  .s-line.done{background:var(--gold);}
+
+  /* ---- Wizard panels ---- */
+  .panel{display:none;}
+  .panel.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  .nav{
+    display:flex;
+    gap:16px;
+    margin-top:44px;
+  }
+  .btn{
+    flex:1;
+    height:58px;
+    border-radius:999px;
+    font-size:17px;
+    font-weight:600;
+    font-family:inherit;
+    cursor:pointer;
+    border:none;
+    transition:filter .15s,border-color .15s;
+  }
+  .btn-back{
+    flex:0 0 auto;
+    padding:0 44px;
+    background:transparent;
+    border:1px solid #44444a;
+    color:#e9e9ee;
+  }
+  .btn-back:hover{border-color:#666;}
+  .btn-next{
+    background:linear-gradient(90deg,#f5d24a,var(--gold));
+    color:#1a1a1a;
+  }
+  .btn-next:hover{filter:brightness(1.06);}
+  .btn-next:disabled{background:#26262a;color:#6f6f74;cursor:not-allowed;filter:none;}
+
+  /* ---- Fiat custom dropdown ---- */
+  .select-wrap{position:relative;}
+  .cflag{
+    flex:0 0 auto;
+    width:24px;height:24px;border-radius:50%;
+    background:linear-gradient(135deg,#f5d24a,var(--gold));
+    color:#1a1a1a;font-size:13px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .field .fiat-cur{display:flex;align-items:center;gap:10px;color:var(--text);}
+  .dropdown{
+    position:absolute;top:calc(100% + 8px);left:0;right:0;
+    background:#17171a;border:1px solid var(--field-border);
+    border-radius:12px;padding:6px;z-index:30;
+    max-height:300px;overflow:auto;display:none;
+    box-shadow:0 16px 40px rgba(0,0,0,.5);
+  }
+  .dropdown.open{display:block;}
+  .dd-item{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 14px;border-radius:9px;cursor:pointer;font-size:15px;
+  }
+  .dd-item:hover{background:#26262a;}
+  .dd-item.active{background:rgba(240,185,11,.08);color:var(--gold);}
+  .dd-item.active .cflag{outline:2px solid var(--gold);outline-offset:1px;}
+
+  /* ---- Merchant type cards ---- */
+  .type-head{
+    font-size:17px;font-weight:600;
+    margin:34px 0 6px;
+  }
+  .type-note{font-size:14px;color:var(--text-dim);margin-bottom:18px;}
+  .type-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:18px;
+  }
+  .type-card{
+    position:relative;
+    background:var(--field-bg);
+    border:1.5px solid var(--field-border);
+    border-radius:16px;
+    padding:24px 22px 22px;
+    min-height:398px;
+    cursor:pointer;
+    display:flex;flex-direction:column;
+    transition:border-color .15s,background .15s;
+  }
+  .type-card:hover{border-color:#5a5a60;}
+  .type-card.selected{border-color:var(--gold);background:rgba(240,185,11,.05);}
+  .type-card.hidden-type{display:none;}
+  .tc-check{
+    position:absolute;top:14px;right:14px;
+    width:24px;height:24px;border-radius:50%;
+    background:var(--gold);color:#1a1a1a;
+    display:none;align-items:center;justify-content:center;
+  }
+  .type-card.selected .tc-check{display:flex;}
+  .tc-head{display:flex;align-items:center;gap:12px;}
+  .tc-name{font-size:21px;font-weight:700;}
+  .tc-badge{flex:0 0 auto;width:42px;height:42px;}
+  .tc-tag{margin-top:12px;font-size:13.5px;color:var(--text-sub);line-height:1.55;min-height:40px;}
+  .tc-list{margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:14px;flex:1;}
+  .tc-list li{display:flex;gap:10px;font-size:14.5px;line-height:1.5;list-style:none;}
+  .tc-list .ck{flex:0 0 auto;color:var(--gold);margin-top:1px;}
+  .tc-list .hl{color:var(--gold);font-weight:600;}
+  .tc-foot{
+    margin-top:20px;padding-top:16px;
+    border-top:1px solid var(--field-border);
+    font-size:14px;color:#d6d6da;text-align:center;
+  }
+  .tc-foot .hl{color:var(--gold);font-weight:700;}
+  @media(max-width:720px){.type-grid{grid-template-columns:1fr;}}
+
+  /* ---- Condition checklist (step 2) ---- */
+  .cond-list{margin-top:8px;}
+  .cond-row{
+    display:flex;
+    gap:18px;
+    padding:26px 4px;
+  }
+  .cond-row + .cond-row{border-top:1px solid var(--field-border);}
+  .cond-ic{
+    flex:0 0 auto;
+    width:30px;height:30px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .cond-ic.done{background:var(--gold);color:#1a1a1a;}
+  .cond-ic.todo{background:#2a2a2e;color:#6f6f74;}
+  .cond-body{flex:1;}
+  .cond-title{font-size:18px;font-weight:600;line-height:1.4;}
+  .cond-status{margin-top:10px;font-size:14.5px;color:var(--text-dim);}
+  .cond-asset{margin-top:10px;font-size:14.5px;color:#9a9aa0;}
+  .cond-asset .lack{color:var(--orange);}
+
+  /* ---- Deposit balance card ---- */
+  .balance-box{
+    margin-top:14px;
+    background:#161618;
+    border:1px solid var(--field-border);
+    border-radius:12px;
+    padding:15px 18px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .bb-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .bb-label{font-size:13px;color:#8b8b90;}
+  .bb-value{font-size:17px;font-weight:600;color:#fff;letter-spacing:.2px;}
+  .bb-tag{
+    font-size:12px;color:var(--orange);
+    background:rgba(232,116,44,.13);border-radius:6px;padding:3px 9px;
+  }
+  .bb-btn{
+    flex:0 0 auto;height:38px;padding:0 22px;border-radius:999px;
+    border:1px solid var(--gold);color:var(--gold);background:transparent;
+    font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;
+    display:inline-flex;align-items:center;gap:4px;transition:background .15s;
+  }
+  .bb-btn:hover{background:rgba(240,185,11,.1);}
+  .dep-or{
+    display:flex;align-items:center;gap:14px;
+    margin:18px 0 4px;color:#6f6f74;font-size:13px;
+  }
+  .dep-or::before,.dep-or::after{content:"";flex:1;height:1px;background:var(--field-border);}
+  .skip-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    height:40px;padding:0 18px;border-radius:10px;
+    border:1px solid var(--field-border);background:transparent;
+    color:#c8c8cc;font-size:14.5px;font-family:inherit;cursor:pointer;
+    transition:border-color .15s,color .15s;
+  }
+  .skip-chip:hover{border-color:#5a5a60;}
+  .skip-chip.on{border-color:var(--gold);color:var(--gold);background:rgba(240,185,11,.05);}
+  .cond-sub{margin-top:10px;font-size:14px;color:var(--text-dim);line-height:1.5;}
+  .cond-link{
+    margin-top:12px;
+    display:flex;width:fit-content;
+    align-items:center;gap:5px;
+    color:var(--gold);font-size:14.5px;font-weight:500;
+    cursor:pointer;
+  }
+  .cond-link.alt{color:#c8c8cc;}
+  .cond-link.alt.on{color:var(--gold);}
+  .cond-link:hover{filter:brightness(1.1);}
+
+  /* ---- Deposit choice + proof upload ---- */
+  .dep-opts{margin-top:14px;display:flex;flex-direction:column;gap:13px;}
+  .dep-opt{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px;color:#c8c8cc;}
+  .dep-radio{
+    flex:0 0 auto;width:20px;height:20px;border-radius:50%;
+    border:2px solid #57575d;position:relative;transition:border-color .15s;
+  }
+  .dep-opt.active{color:#fff;}
+  .dep-opt.active .dep-radio{border-color:var(--gold);}
+  .dep-opt.active .dep-radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--gold);}
+  .dep-opt .amt-hl{color:var(--gold);font-weight:600;}
+
+  .proof-block{margin:18px 0 2px 48px;display:none;}
+  .proof-block.show{display:block;}
+  .proof-title{font-size:15px;font-weight:600;}
+  .proof-title .req{color:var(--orange);font-weight:500;}
+  .proof-sub{margin-top:8px;font-size:13.5px;color:var(--text-dim);line-height:1.65;}
+  .upload-grid{margin-top:16px;display:flex;flex-wrap:wrap;gap:14px;}
+  .up-tile{
+    width:118px;height:118px;border-radius:12px;
+    background:#1c1c1f;border:1px dashed #3c3c42;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    cursor:pointer;color:#cfcfd4;transition:border-color .15s;
+  }
+  .up-tile:hover{border-color:var(--gold);}
+  .up-tile .pl{font-size:30px;font-weight:300;line-height:1;}
+  .up-tile .pt{font-size:13px;}
+  .up-item{position:relative;width:118px;height:118px;}
+  .up-item img{width:100%;height:100%;border-radius:12px;object-fit:cover;display:block;}
+  .up-del{
+    position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;
+    background:#1a1a1a;border:1px solid #56565c;color:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;line-height:1;
+  }
+  .up-del:hover{border-color:var(--orange);color:var(--orange);}
+
+  /* ---- Modals ---- */
+  .modal-overlay{
+    position:fixed;inset:0;z-index:100;
+    background:rgba(0,0,0,.66);
+    display:none;align-items:center;justify-content:center;padding:24px;
+  }
+  .modal-overlay.open{display:flex;animation:fade .2s ease;}
+  .modal{
+    width:100%;max-width:520px;
+    background:#0c0c0e;
+    border:1px solid var(--card-border);
+    border-radius:18px;
+    padding:30px 32px 34px;
+  }
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;}
+  .modal-title{font-size:24px;font-weight:700;}
+  .modal-close{
+    background:none;border:none;cursor:pointer;color:#8b8b90;
+    width:30px;height:30px;display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .modal-close:hover{color:#fff;}
+  .modal-label{font-size:16px;font-weight:600;margin:26px 0 12px;}
+  .modal-label .star{color:#e84d6a;margin-left:4px;}
+  .modal-input{
+    width:100%;height:56px;
+    background:transparent;border:1px solid var(--field-border);border-radius:12px;
+    padding:0 18px;color:#fff;font-size:16px;font-family:inherit;outline:none;
+  }
+  .modal-input::placeholder{color:var(--text-dim);}
+  .modal-input:focus{border-color:#5a5a60;}
+  .modal-select{
+    width:100%;height:56px;
+    background:transparent;border:1px solid var(--field-border);border-radius:12px;
+    padding:0 18px;display:flex;align-items:center;gap:12px;
+    font-size:16px;color:#fff;cursor:pointer;
+  }
+  .modal-select.placeholder-text{color:var(--text-dim);}
+  .modal-select .chev{margin-left:auto;color:#9a9aa0;}
+  .lock-ic{
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;
+    background:#3a3a40;color:#cfcfd4;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .modal-confirm{
+    width:100%;height:56px;margin-top:34px;
+    border:none;border-radius:999px;
+    background:#26262a;color:#6f6f74;
+    font-size:16px;font-weight:600;font-family:inherit;cursor:not-allowed;
+    transition:filter .15s;
+  }
+  .modal-confirm.enabled{
+    background:linear-gradient(90deg,#f5d24a,var(--gold));color:#1a1a1a;cursor:pointer;
+  }
+  .modal-confirm.enabled:hover{filter:brightness(1.06);}
+  .modal-resend{
+    display:block;text-align:center;margin-top:20px;
+    color:#8b8b90;font-size:15px;cursor:pointer;
+  }
+  .modal-resend:hover{color:#cfcfd4;}
+  .modal-foot{display:flex;justify-content:flex-end;gap:14px;margin-top:36px;}
+  .mf-cancel{
+    height:52px;padding:0 38px;border-radius:999px;
+    background:transparent;border:1px solid #44444a;color:#fff;
+    font-size:16px;font-family:inherit;cursor:pointer;
+  }
+  .mf-cancel:hover{border-color:#666;}
+  .mf-ok{
+    height:52px;padding:0 42px;border-radius:999px;border:none;
+    background:#26262a;color:#6f6f74;font-size:16px;font-family:inherit;cursor:not-allowed;
+  }
+  .mf-ok.enabled{background:linear-gradient(90deg,#f5d24a,var(--gold));color:#1a1a1a;cursor:pointer;}
+
+  /* ---- Tablet ---- */
+  @media(max-width:900px){
+    body{padding:48px 28px 72px;}
+    .hero{flex-direction:column;align-items:flex-start;gap:28px;margin-bottom:48px;}
+    .hero h1{font-size:42px;}
+    .hero-art{align-self:center;}
+    .hero-art svg.shop{width:210px;}
+    .card{padding:40px 30px;}
+  }
+
+  /* ---- Phone ---- */
+  @media(max-width:600px){
+    body{padding:26px 14px 60px;}
+
+    /* hero */
+    .hero{gap:22px;margin-bottom:36px;}
+    .hero-head{gap:16px;}
+    .accent-bar{width:4px;border-radius:2px;}
+    .hero h1{font-size:29px;letter-spacing:.5px;}
+    .hero-head p{margin-top:14px;font-size:15px;}
+    .hero-cta{margin-top:26px;margin-left:20px;padding:14px 0;width:calc(100% - 20px);text-align:center;}
+    .hero-art{gap:0;align-self:center;}
+    .hero-art .arrow{display:none;}
+    .hero-art svg.shop{width:172px;}
+
+    /* card */
+    .card{padding:26px 16px 28px;border-radius:18px;}
+    .card-title{font-size:23px;margin-bottom:22px;}
+    .intro{font-size:14px;line-height:1.8;margin-bottom:30px;}
+
+    /* stepper */
+    .stepper{margin-bottom:32px;}
+    .s-item .dot{width:30px;height:30px;font-size:13px;}
+    .s-item .lbl{font-size:12px;}
+    .s-line{width:auto;flex:1;min-width:18px;margin:15px 8px 0;}
+    .stepper{display:flex;width:100%;}
+    .s-item{flex:0 0 auto;}
+
+    /* step heading */
+    .step{gap:10px;margin-bottom:16px;}
+    .step .num{width:24px;height:24px;font-size:13px;}
+    .step .label{font-size:15px;}
+
+    /* fields */
+    .field{height:54px;font-size:15px;padding:0 16px;}
+    .type-head{font-size:17px;}
+    .type-note{font-size:13px;}
+    .type-card{padding:20px 18px;}
+    .tc-name{font-size:19px;}
+    .tc-list li{font-size:13.5px;}
+    .tc-foot{font-size:13.5px;}
+
+    /* checklist */
+    .cond-title{font-size:15px;}
+    .balance-box{flex-direction:column;align-items:stretch;gap:12px;}
+    .balance-box .bb-btn{width:100%;justify-content:center;}
+    .dep-paid{font-size:13px;}
+
+    /* social / inputs */
+    .social{height:54px;}
+    .social .tg{font-size:14px;padding:0 12px 0 14px;}
+    .social input{font-size:15px;}
+    .help{font-size:13px;}
+
+    /* nav buttons */
+    .nav{gap:12px;margin-top:34px;}
+    .btn{height:52px;font-size:16px;}
+    .btn-back{padding:0 26px;}
+
+    /* success / progress */
+    .success{padding:26px 4px 18px;}
+    .success-title{font-size:25px;}
+    .success-sub{font-size:16px;}
+    .success-actions{flex-direction:column;}
+    .success-actions .btn{width:100%;}
+    .prog-head{flex-direction:column;align-items:flex-start;gap:14px;}
+    .prog-status{font-size:23px;}
+    .tl-desc{font-size:13px;}
+
+    /* approved */
+    .approved{padding:20px 2px 6px;}
+    .apv-badge svg{width:82px;height:82px;}
+    .apv-congrats{font-size:24px;}
+    .apv-identity{font-size:16px;}
+    .apv-rights{padding:22px 18px;}
+    .apv-list li{font-size:14.5px;}
+    .apv-cta{height:56px;font-size:16px;}
+    .upgrade-banner{flex-direction:column;align-items:stretch;gap:16px;padding:20px;}
+    .ub-btn{width:100%;height:46px;}
+
+    /* modals */
+    .modal{padding:24px 20px 26px;border-radius:16px;}
+    .modal-title{font-size:21px;}
+    .modal-input,.modal-select{height:52px;font-size:15px;}
+    .modal-confirm{height:52px;}
+    .modal-foot{gap:10px;}
+    .mf-cancel,.mf-ok{padding:0 24px;height:48px;flex:1;}
+
+    /* help center */
+    .help-center{font-size:14px;padding:8px 14px;}
+  }
+
+  @media(max-width:380px){
+    .hero h1{font-size:25px;}
+    .s-item .lbl{font-size:11px;}
+    .tc-name{font-size:18px;}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-left">
+        <div class="hero-head">
+          <span class="accent-bar"></span>
+          <div>
+            <h1>歡迎入駐<br>LBank P2P 商戶</h1>
+            <p>享受 0 手續費和更多專屬服務</p>
+          </div>
+        </div>
+        <button class="hero-cta">即刻開始</button>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <!-- arrow -->
+        <svg class="arrow" width="64" height="40" viewBox="0 0 64 40" fill="none">
+          <path d="M4 20h54M44 8l14 12-14 12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <!-- shield / crypto illustration -->
+        <svg class="shop" viewBox="0 0 300 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="shieldGrad" x1="70" y1="50" x2="230" y2="230" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#43e89a"/>
+              <stop offset=".5" stop-color="#a8e84a"/>
+              <stop offset="1" stop-color="#f0b90b"/>
+            </linearGradient>
+            <linearGradient id="phoneGrad" x1="150" y1="20" x2="250" y2="230" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#23232a"/>
+              <stop offset="1" stop-color="#101015"/>
+            </linearGradient>
+            <pattern id="check" width="16" height="16" patternUnits="userSpaceOnUse">
+              <rect width="16" height="16" fill="#16161b"/>
+              <rect width="8" height="8" fill="#262630"/>
+              <rect x="8" y="8" width="8" height="8" fill="#262630"/>
+            </pattern>
+            <radialGradient id="lockBall" cx=".35" cy=".3" r=".8">
+              <stop offset="0" stop-color="#f7dd6a"/>
+              <stop offset="1" stop-color="#d8a309"/>
+            </radialGradient>
+          </defs>
+
+          <!-- phone (tilted) -->
+          <g transform="rotate(-8 195 130)">
+            <rect x="138" y="26" width="116" height="208" rx="22" fill="url(#phoneGrad)" stroke="#f0b90b" stroke-width="3"/>
+            <rect x="148" y="38" width="96" height="184" rx="13" fill="url(#check)"/>
+            <rect x="160" y="48" width="72" height="12" rx="4" fill="#f0b90b"/>
+            <rect x="170" y="204" width="52" height="10" rx="5" fill="#7c5cff"/>
+            <path d="M188 224 q8 7 16 0" stroke="#f0b90b" stroke-width="2.5" fill="none"/>
+          </g>
+
+          <!-- pen -->
+          <g transform="rotate(38 268 150)">
+            <rect x="259" y="64" width="13" height="150" rx="6.5" fill="#f0b90b"/>
+            <rect x="259" y="64" width="6.5" height="150" rx="3" fill="#fff" opacity=".25"/>
+            <path d="M259 214 l6.5 16 l6.5 -16 z" fill="#16161b"/>
+          </g>
+
+          <!-- shield -->
+          <path d="M104 50 L166 76 L166 150 C166 190 138 216 104 228 C70 216 42 190 42 150 L42 76 Z" fill="url(#shieldGrad)"/>
+          <path d="M104 50 L104 228 C70 216 42 190 42 150 L42 76 Z" fill="#000" opacity=".07"/>
+          <!-- V check -->
+          <path d="M74 116 L101 182 L131 104 L116 104 L99 150 L88 116 Z" fill="#5b3df0"/>
+
+          <!-- avatar bubble (top-right) -->
+          <circle cx="262" cy="62" r="24" fill="#1c1c22"/>
+          <circle cx="262" cy="55" r="7.5" fill="#e9e9ee"/>
+          <path d="M249 77 q13 -15 26 0 z" fill="#e9e9ee"/>
+
+          <!-- lock bubble (bottom-left) -->
+          <circle cx="52" cy="186" r="21" fill="url(#lockBall)"/>
+          <rect x="43" y="183" width="18" height="13" rx="2.5" fill="#16161b"/>
+          <path d="M46.5 183 v-4 a5.5 5.5 0 0 1 11 0 v4" stroke="#16161b" stroke-width="2.6" fill="none"/>
+
+          <!-- decorative marks -->
+          <rect x="112" y="18" width="8" height="8" fill="#43e89a" transform="rotate(45 116 22)"/>
+          <rect x="128" y="30" width="5" height="5" fill="#f0b90b" transform="rotate(45 130 32)"/>
+          <path d="M232 102 h13 M238.5 95.5 v13" stroke="#7c5cff" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M40 232 h12 M46 226 v12" stroke="#7c5cff" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="86" cy="40" r="3" fill="#7c5cff"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Card -->
+    <div class="card">
+      <h2 class="card-title" id="cardTitle">商家申請</h2>
+
+      <p class="intro">
+        您正在申請成為 P2P 業務的 <span class="hl">認證商家</span>，請按照表格要求提交必要的信息，我們將在收到您的申請後
+        <span class="hl">5</span> 個工作日內進行審核，並通過社交帳號與您聯繫，請您及時查詢收到的信息。
+      </p>
+
+      <!-- Stepper -->
+      <div class="stepper">
+        <div class="s-item active" data-step="1"><span class="dot">1</span><span class="lbl">交易市場</span></div>
+        <span class="s-line" data-line="1"></span>
+        <div class="s-item" data-step="2"><span class="dot">2</span><span class="lbl">滿足條件</span></div>
+        <span class="s-line" data-line="2"></span>
+        <div class="s-item" data-step="3"><span class="dot">3</span><span class="lbl">社交帳號</span></div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="panel active" data-panel="1">
+        <div class="block">
+          <div class="step">
+            <span class="num">1</span>
+            <span class="label">請選擇您要入駐的法幣交易市場</span>
+          </div>
+          <div class="select-wrap">
+            <div class="field" id="fiatTrigger" onclick="toggleFiat(event)">
+              <span class="fiat-cur"><span class="cflag" id="fiatSym">$</span><span id="fiatCode">USD</span></span>
+              <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="dropdown" id="fiatMenu"></div>
+          </div>
+
+          <div class="type-head">選擇商家類型</div>
+          <div class="type-note">根據您選擇的交易區，目前可申請以下商家類型</div>
+          <div class="type-grid">
+            <!-- Normal merchant -->
+            <div class="type-card" data-type="normal" onclick="selectType(this)">
+              <span class="tc-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <div class="tc-head">
+                <span class="tc-name">普通商家</span>
+                <svg class="tc-badge" viewBox="0 0 48 48" fill="none">
+                  <defs><linearGradient id="gstar" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#3ee6a0"/><stop offset="1" stop-color="#1f9bd8"/></linearGradient></defs>
+                  <circle cx="24" cy="24" r="21" fill="url(#gstar)"/>
+                  <path d="M24 13l3.2 6.5 7.2 1-5.2 5.1 1.2 7.1L24 29.4l-6.4 3.3 1.2-7.1-5.2-5.1 7.2-1z" fill="#fff"/>
+                </svg>
+              </div>
+              <p class="tc-tag">成為普通商家，快速開啟 C2C 交易</p>
+              <ul class="tc-list">
+                <li><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>申請成功即可發布委託單</li>
+                <li><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>每個幣種可發布購買/出售委託單各 <span class="hl">2</span> 單</li>
+                <li><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>單筆委託單限額 <span class="hl">2,000 <span class="cur">USD</span></span></li>
+              </ul>
+              <div class="tc-foot">可選擇繳納 <span class="hl">200 USDT</span> 保證金</div>
+            </div>
+
+            <!-- Premium merchant -->
+            <div class="type-card" data-type="premium" onclick="selectType(this)">
+              <span class="tc-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <div class="tc-head">
+                <span class="tc-name">嚴選商家</span>
+                <svg class="tc-badge" viewBox="0 0 48 48" fill="none">
+                  <defs><linearGradient id="gdia" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#b14de0"/><stop offset="1" stop-color="#f5a623"/></linearGradient></defs>
+                  <path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="url(#gdia)"/>
+                  <path d="M24 15l8 5.5-8 13-8-13z" fill="#fff" opacity=".95"/>
+                </svg>
+              </div>
+              <p class="tc-tag">享有交易市場最高信任度與廣告曝光</p>
+              <ul class="tc-list">
+                <li><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>申請成功即可發布委託單</li>
+                <li><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>每個幣種可發布購買/出售委託單各 <span class="hl">5</span> 單</li>
+                <li><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>單筆委託單限額 <span class="hl">5,000 <span class="cur">USD</span></span></li>
+                <li><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>保證金享受平台最高年化收益</li>
+                <li><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>發布的廣告享受置頂曝光</li>
+              </ul>
+              <div class="tc-foot">需繳納 <span class="hl">2,000 USDT</span> 保證金</div>
+            </div>
+          </div>
+        </div>
+        <div class="nav">
+          <button class="btn btn-next" id="next1" onclick="goStep(2)" disabled>下一步</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="panel" data-panel="2">
+        <div class="block">
+          <div class="step">
+            <span class="num">2</span>
+            <span class="label">您需滿足以下條件</span>
+          </div>
+          <div class="cond-list">
+            <div class="cond-row">
+              <span class="cond-ic done"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <div class="cond-body">
+                <div class="cond-title">完成身份認證</div>
+                <div class="cond-status">已完成</div>
+              </div>
+            </div>
+
+            <div class="cond-row" id="condEmail">
+              <span class="cond-ic todo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <div class="cond-body">
+                <div class="cond-title">綁定郵箱</div>
+                <a class="cond-link cond-todo" onclick="openModal('emailModal')">去綁定 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <div class="cond-status cond-doneflag" style="display:none">已完成</div>
+              </div>
+            </div>
+
+            <div class="cond-row" id="condPay">
+              <span class="cond-ic todo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <div class="cond-body">
+                <div class="cond-title">綁定支付方式</div>
+                <a class="cond-link cond-todo" onclick="openModal('payModal')">去綁定 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <div class="cond-status cond-doneflag" style="display:none">已完成</div>
+              </div>
+            </div>
+
+            <div class="cond-row">
+              <span class="cond-ic todo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <div class="cond-body">
+                <div class="cond-title" id="depTitle">保證金準備 <span id="depositAmt">200</span> USDT</div>
+                <div class="dep-paid" id="depPaid" style="display:none"></div>
+                <div class="balance-box">
+                  <div class="bb-left">
+                    <span class="bb-label">可用資產</span>
+                    <span class="bb-value">0 USDT</span>
+                    <span class="bb-tag">資產不足</span>
+                  </div>
+                  <button class="bb-btn">去充值 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <div class="dep-or" id="depOr">或</div>
+                <button class="skip-chip" id="skipDeposit" onclick="toggleProof()">暫不繳納，上傳其他平台憑證</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Proof upload (shown when deposit is skipped) -->
+          <div class="proof-block" id="proofBlock">
+            <div class="proof-title">證明材料<span class="req">（未繳納保證金時必填）</span></div>
+            <div class="proof-sub">其他平台的合格商家證明（包含可見的實名認證信息），支持 JPG/JPEG/PNG，最多上傳 5 張。</div>
+            <div class="upload-grid" id="uploadGrid">
+              <div class="up-tile" id="upTile" onclick="document.getElementById('upInput').click()">
+                <span class="pl">+</span>
+                <span class="pt">Upload</span>
+              </div>
+            </div>
+            <input type="file" id="upInput" accept="image/jpeg,image/jpg,image/png" multiple hidden>
+          </div>
+        </div>
+        <div class="nav">
+          <button class="btn btn-back" onclick="goStep(1)">上一步</button>
+          <button class="btn btn-next" onclick="goStep(3)">下一步</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="panel" data-panel="3">
+        <div class="block">
+          <div class="step">
+            <span class="num">3</span>
+            <span class="label">您的社交帳號（至少填寫一項）</span>
+          </div>
+          <div class="social">
+            <span class="tg">
+              Telegram ID
+              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="divider"></span>
+            <span class="at">@</span>
+            <input type="text" placeholder="請輸入用戶名">
+          </div>
+          <p class="help">請輸入您的用戶名（@ 開頭），而不是註冊時的手機號碼</p>
+          <button class="add-btn"><span class="plus">+</span> 添加</button>
+
+          <div class="sub-label">您的聯繫電話（選填）</div>
+          <input class="field" type="text" placeholder="請輸入">
+        </div>
+        <div class="nav">
+          <button class="btn btn-back" onclick="goStep(2)">上一步</button>
+          <button class="btn btn-next" onclick="submitApply()">立刻申請商家</button>
+        </div>
+      </div>
+
+      <!-- Success state -->
+      <div class="panel" data-panel="done">
+        <div class="success">
+          <div class="success-badge">
+            <svg viewBox="0 0 120 120" width="104" height="104" fill="none">
+              <circle cx="60" cy="60" r="54" fill="rgba(240,185,11,.10)"/>
+              <circle cx="60" cy="60" r="40" fill="none" stroke="var(--gold)" stroke-width="3.5"/>
+              <path class="success-tick" d="M42 61l13 13 24-28" stroke="var(--gold)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="success-title">已提交申請</h3>
+          <p class="success-sub">預計 <span class="hl">5</span> 個工作日內進行審核，請耐心等待</p>
+          <p class="success-note">審核結果將通過您填寫的社交帳號通知，請保持留意。</p>
+          <div class="success-actions success-single">
+            <button class="btn btn-back" onclick="resetHome()">返回首頁</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress state -->
+      <div class="panel" data-panel="progress">
+        <div class="prog">
+          <div class="prog-head">
+            <div>
+              <div class="prog-status">審核中</div>
+              <div class="prog-meta">申請編號 <span class="hl">P2P-20260603-008812</span></div>
+            </div>
+            <span class="prog-chip">普通商家</span>
+          </div>
+
+          <ul class="timeline">
+            <li class="tl-item done">
+              <span class="tl-dot"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <div class="tl-body">
+                <div class="tl-title">已提交申請</div>
+                <div class="tl-time">2026-06-03 14:28</div>
+              </div>
+            </li>
+            <li class="tl-item active">
+              <span class="tl-dot"></span>
+              <div class="tl-body">
+                <div class="tl-title">平台審核中</div>
+                <div class="tl-time">預計 5 個工作日內完成</div>
+                <div class="tl-desc">我們正在核對您的資料，審核結果將通過社交帳號通知。</div>
+              </div>
+            </li>
+            <li class="tl-item">
+              <span class="tl-dot"></span>
+              <div class="tl-body">
+                <div class="tl-title">審核完成</div>
+                <div class="tl-time">待處理</div>
+              </div>
+            </li>
+          </ul>
+
+          <div class="success-actions">
+            <button class="btn btn-back" onclick="resetHome()">返回首頁</button>
+            <a class="btn btn-next success-help" href="#" onclick="return false">聯繫客服</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Approved state -->
+      <div class="panel" data-panel="approved">
+        <div class="approved">
+          <div class="apv-hero">
+            <div class="apv-badge" id="apvBadge"></div>
+            <div class="apv-congrats">恭喜，申請已通過！</div>
+            <div class="apv-identity">您現在是 <span class="apv-type" id="apvType">普通商家</span></div>
+          </div>
+
+          <div class="apv-rights">
+            <div class="apv-rights-head">您的專屬權益</div>
+            <ul class="apv-list" id="apvList"></ul>
+          </div>
+
+          <button class="apv-cta" onclick="alert('前往 P2P 交易發布委託單')">
+            <span class="apv-cta-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            <span>去發布委託單</span>
+            <svg class="apv-cta-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+
+          <!-- upgrade banner (normal merchant only) -->
+          <div class="upgrade-banner" id="upgradeBanner">
+            <div class="ub-glow"></div>
+            <div class="ub-info">
+              <div class="ub-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.5 5.5L20 9.4l-4 3.9 1 5.7L12 16.3 7 19l1-5.7-4-3.9 5.5-.9z" fill="currentColor"/></svg> 升級為嚴選商家</div>
+              <div class="ub-sub">更高委託額度 · 廣告置頂曝光 · 保證金享平台最高年化收益</div>
+            </div>
+            <button class="ub-btn" onclick="startUpgrade()">立即升級</button>
+          </div>
+
+          <button type="button" class="apv-home" onclick="resetHome()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>返回首頁</button>
+        </div>
+      </div>
+    </div>
+
+    <a class="help-center" href="#" onclick="return false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.8"/><path d="M9.4 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.4 2-2.4 3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg>
+      商家幫助中心
+    </a>
+  </div>
+
+  <!-- Modal: bind email -->
+  <div class="modal-overlay" id="emailModal" onclick="if(event.target===this)closeModal('emailModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title">綁定郵箱</span>
+        <button class="modal-close" onclick="closeModal('emailModal')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="modal-label">郵箱</div>
+      <input class="modal-input" id="emailInput" type="email" placeholder="請輸入郵箱">
+      <button class="modal-confirm" id="emailConfirm">確認</button>
+      <span class="modal-resend">沒收到郵箱驗證碼？</span>
+    </div>
+  </div>
+
+  <!-- Modal: add payment method -->
+  <div class="modal-overlay" id="payModal" onclick="if(event.target===this)closeModal('payModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title">添加支付方式</span>
+        <button class="modal-close" onclick="closeModal('payModal')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="modal-label">法幣 <span class="star">*</span></div>
+      <div class="modal-select">
+        <span class="lock-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg></span>
+        <span>USD</span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="modal-label">支付方式 <span class="star">*</span></div>
+      <div class="modal-select placeholder-text">
+        <span>請選擇支付方式</span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="modal-foot">
+        <button class="mf-cancel" onclick="closeModal('payModal')">取消</button>
+        <button class="mf-ok">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ---- Fiat dropdown ---- */
+    const FIATS = [
+      {code:'USD', sym:'$'},
+      {code:'CNY', sym:'¥'},
+      {code:'EUR', sym:'€'},
+      {code:'GBP', sym:'£'},
+      {code:'JPY', sym:'¥'},
+      {code:'VND', sym:'₫'},
+      {code:'INR', sym:'₹'},
+      {code:'RUB', sym:'₽'},
+      {code:'TRY', sym:'₺'},
+      {code:'BRL', sym:'R$'}
+    ];
+    let currentFiat = 'USD';
+    // Backend config: which merchant types each fiat zone supports.
+    const ALLOWED = { CNY:['normal'], EUR:['normal'] };
+    const allowedFor = code => ALLOWED[code] || ['normal','premium'];
+
+    const menu = document.getElementById('fiatMenu');
+    menu.innerHTML = FIATS.map(f =>
+      `<div class="dd-item${f.code===currentFiat?' active':''}" onclick="pickFiat('${f.code}','${f.sym}')">
+         <span class="cflag">${f.sym}</span><span>${f.code}</span>
+       </div>`).join('');
+
+    function toggleFiat(e){
+      e.stopPropagation();
+      if (document.getElementById('fiatTrigger').classList.contains('locked')) return;
+      menu.classList.toggle('open');
+    }
+    function pickFiat(code, sym){
+      currentFiat = code;
+      document.getElementById('fiatCode').textContent = code;
+      document.getElementById('fiatSym').textContent = sym;
+      document.querySelectorAll('.cur').forEach(el => el.textContent = code);
+      document.querySelectorAll('#fiatMenu .dd-item').forEach(it =>
+        it.classList.toggle('active', it.textContent.trim() === code));
+      menu.classList.remove('open');
+      applyFiatTypes();
+    }
+    document.addEventListener('click', () => menu.classList.remove('open'));
+
+    /* ---- Merchant type selection ---- */
+    let selectedType = null;
+    let pendingType = null;
+    let approvedType = null;
+    let isUpgrade = false;
+    function applyFiatTypes(){
+      const allow = allowedFor(currentFiat);
+      document.querySelectorAll('.type-card').forEach(c => {
+        const ok = allow.includes(c.dataset.type);
+        c.classList.toggle('hidden-type', !ok);
+        if (!ok && c.classList.contains('selected')){
+          c.classList.remove('selected');
+          selectedType = null;
+          document.getElementById('next1').disabled = true;
+        }
+      });
+      ensureDefault();
+    }
+    function selectType(el){
+      if (el.classList.contains('hidden-type')) return;
+      if (el.classList.contains('type-locked')) return;
+      document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedType = el.dataset.type;
+      document.getElementById('next1').disabled = false;
+      const dep = document.getElementById('depositAmt');
+      if (dep) dep.textContent = selectedType === 'premium' ? '2,000' : '200';
+      applyDepositMode();
+    }
+    // 嚴選商家: deposit fixed at 2,000 USDT, no "暫不繳納" option.
+    function applyDepositMode(){
+      const premium = selectedType === 'premium';
+      const depOr = document.getElementById('depOr');
+      const skip = document.getElementById('skipDeposit');
+      if (depOr) depOr.style.display = premium ? 'none' : '';
+      if (skip) skip.style.display = premium ? 'none' : '';
+      if (premium){
+        document.getElementById('proofBlock').classList.remove('show');
+        if (skip) skip.classList.remove('on');
+      }
+    }
+    // Default-select the normal merchant when nothing is chosen.
+    function ensureDefault(){
+      if (!selectedType){
+        const n = document.querySelector('.type-card[data-type="normal"]');
+        if (n) selectType(n);
+      }
+    }
+    applyFiatTypes();
+
+    /* ---- Wizard nav ---- */
+    function goStep(n, noScroll){
+      // restore chrome if returning from success state
+      document.querySelector('.stepper').style.display = '';
+      document.querySelector('.card .intro').style.display = '';
+      document.querySelector('.help-center').style.display = '';
+      document.getElementById('cardTitle').style.display = '';
+      document.querySelectorAll('.panel').forEach(p=>{
+        p.classList.toggle('active', +p.dataset.panel === n);
+      });
+      document.querySelectorAll('.s-item').forEach(it=>{
+        const s = +it.dataset.step;
+        it.classList.toggle('active', s === n);
+        it.classList.toggle('done', s < n);
+      });
+      document.querySelectorAll('.s-line').forEach(l=>{
+        l.classList.toggle('done', +l.dataset.line < n);
+      });
+      if (!noScroll) document.querySelector('.card').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    document.querySelector('.hero-cta').addEventListener('click', ()=>{
+      document.querySelector('.card').scrollIntoView({behavior:'smooth', block:'start'});
+    });
+
+    /* ---- Deposit: skip & upload proof ---- */
+    function toggleProof(){
+      const block = document.getElementById('proofBlock');
+      const link = document.getElementById('skipDeposit');
+      const open = block.classList.toggle('show');
+      link.classList.toggle('on', open);
+    }
+
+    const MAX_UP = 5;
+    const upInput = document.getElementById('upInput');
+    const upGrid = document.getElementById('uploadGrid');
+    const upTile = document.getElementById('upTile');
+    let upFiles = [];
+    upInput.addEventListener('change', e => {
+      [...e.target.files].forEach(f => {
+        if (upFiles.length >= MAX_UP) return;
+        if (!/image\/(jpeg|jpg|png)/.test(f.type)) return;
+        upFiles.push(f);
+        const url = URL.createObjectURL(f);
+        const item = document.createElement('div');
+        item.className = 'up-item';
+        item.innerHTML = `<img src="${url}" alt=""><span class="up-del">✕</span>`;
+        item.querySelector('.up-del').onclick = () => {
+          const i = upFiles.indexOf(f);
+          if (i > -1) upFiles.splice(i, 1);
+          item.remove();
+          upTile.style.display = '';
+        };
+        upGrid.insertBefore(item, upTile);
+      });
+      if (upFiles.length >= MAX_UP) upTile.style.display = 'none';
+      upInput.value = '';
+    });
+    /* ---- Submit -> 已提交申請 -> (10s) -> 申請通過 ---- */
+    let approveTimer = null;
+    function showPanel(name){
+      document.querySelector('.stepper').style.display = 'none';
+      document.querySelector('.card .intro').style.display = 'none';
+      document.querySelector('.help-center').style.display = 'none';
+      document.querySelectorAll('.panel').forEach(p => {
+        p.classList.toggle('active', p.dataset.panel === name);
+      });
+      document.querySelector('.card').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    function submitApply(){
+      pendingType = selectedType;          // type being approved
+      showPanel('done');
+      clearTimeout(approveTimer);
+      approveTimer = setTimeout(() => showApproved(pendingType), 10000); // simulate 10s review
+    }
+    function showProgress(){ showPanel('progress'); }
+
+    /* ---- Approved page ---- */
+    const RIGHTS = {
+      normal: [
+        '申請成功即可發布委託單',
+        '每個幣種可發布購買/出售委託單各 <span class="hl">2</span> 單',
+        '單筆委託單限額 <span class="hl">2,000 USD</span>'
+      ],
+      premium: [
+        '申請成功即可發布委託單',
+        '每個幣種可發布購買/出售委託單各 <span class="hl">5</span> 單',
+        '單筆委託單限額 <span class="hl">5,000 USD</span>',
+        '保證金享受平台<span class="hl">最高年化收益</span>',
+        '發布的廣告享受<span class="hl">置頂曝光</span>'
+      ]
+    };
+    const BADGE = {
+      normal: `<svg viewBox="0 0 48 48" fill="none"><defs><linearGradient id="abN" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#3ee6a0"/><stop offset="1" stop-color="#1f9bd8"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="url(#abN)"/><path d="M24 13l3.2 6.5 7.2 1-5.2 5.1 1.2 7.1L24 29.4l-6.4 3.3 1.2-7.1-5.2-5.1 7.2-1z" fill="#fff"/></svg>`,
+      premium: `<svg viewBox="0 0 48 48" fill="none"><defs><linearGradient id="abP" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#b14de0"/><stop offset="1" stop-color="#f5a623"/></linearGradient></defs><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="url(#abP)"/><path d="M24 15l8 5.5-8 13-8-13z" fill="#fff" opacity=".95"/></svg>`
+    };
+    function showApproved(type){
+      const t = type || 'normal';
+      approvedType = t;
+      document.getElementById('apvBadge').innerHTML = BADGE[t];
+      document.getElementById('apvType').textContent = t === 'premium' ? '嚴選商家' : '普通商家';
+      document.getElementById('apvList').innerHTML = RIGHTS[t].map(r =>
+        `<li><span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>${r}</span></li>`).join('');
+      // upgrade banner only for normal merchants
+      document.getElementById('upgradeBanner').style.display = (t === 'normal') ? 'flex' : 'none';
+      document.getElementById('cardTitle').style.display = 'none'; // hide title after approval (Bridge)
+      showPanel('approved');
+    }
+
+    /* ---- Upgrade flow (normal -> premium) ---- */
+    function startUpgrade(){
+      isUpgrade = true;
+      applyUpgradeMode();
+      goStep(1);
+    }
+    function applyUpgradeMode(){
+      // Step 1: lock fiat, grey-out & lock normal card, default to premium
+      document.getElementById('fiatTrigger').classList.add('locked');
+      const normal = document.querySelector('.type-card[data-type="normal"]');
+      const premium = document.querySelector('.type-card[data-type="premium"]');
+      normal.classList.add('type-locked');
+      premium.classList.remove('hidden-type');
+      selectType(premium);
+      // Step 2: email & payment already satisfied
+      setCondDone('condEmail', true);
+      setCondDone('condPay', true);
+      // Step 2: deposit becomes a top-up (premium 2,000 − paid 200 = 1,800)
+      document.getElementById('depTitle').innerHTML = '保證金補繳 <span id="depositAmt">1,800</span> USDT';
+      const paid = document.getElementById('depPaid');
+      paid.style.display = '';
+      paid.innerHTML = '已繳納 <span class="hl">200 USDT</span>，嚴選商家共需 <span class="hl">2,000 USDT</span>，本次需補繳 <span class="hl">1,800 USDT</span>';
+    }
+    function clearUpgradeMode(){
+      isUpgrade = false;
+      document.getElementById('fiatTrigger').classList.remove('locked');
+      document.querySelector('.type-card[data-type="normal"]').classList.remove('type-locked');
+      setCondDone('condEmail', false);
+      setCondDone('condPay', false);
+      document.getElementById('depTitle').innerHTML = '保證金準備 <span id="depositAmt">200</span> USDT';
+      document.getElementById('depPaid').style.display = 'none';
+      // restore default selection
+      document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+      selectedType = null;
+      document.getElementById('next1').disabled = true;
+      applyFiatTypes();
+    }
+    function setCondDone(rowId, done){
+      const row = document.getElementById(rowId);
+      const ic = row.querySelector('.cond-ic');
+      ic.classList.toggle('done', done);
+      ic.classList.toggle('todo', !done);
+      row.querySelector('.cond-todo').style.display = done ? 'none' : '';
+      row.querySelector('.cond-doneflag').style.display = done ? '' : 'none';
+    }
+    function resetHome(){
+      clearTimeout(approveTimer);
+      clearUpgradeMode();
+      goStep(1, true);
+    }
+    function openModal(id){ document.getElementById(id).classList.add('open'); }
+    function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+    const emailInput = document.getElementById('emailInput');
+    const emailConfirm = document.getElementById('emailConfirm');
+    emailInput.addEventListener('input', () => {
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
+      emailConfirm.classList.toggle('enabled', ok);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    });
+  </script>
+</body>
+</html>
